@@ -3,6 +3,14 @@ project(makepri)
 set(CMAKE_CXX_STANDARD 23)
 
 set(
+    MAKEPRI_WINDOWS_VERSION
+    "10.0.26100"
+    CACHE
+        STRING
+        "Base Windows version used by MakePri components"
+)
+
+set(
     MAKEPRI_INCLUDE_DIRECTORIES
     "${PROJECT_SOURCE_DIR}/src/mrt/fsi/embedfiles/include"
     "${PROJECT_SOURCE_DIR}/src/mrt/fsi/folder/include"

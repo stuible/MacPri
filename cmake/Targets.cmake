@@ -56,6 +56,5 @@ function(makepri_add_unicode_executable target)
     )
     target_link_libraries(${target} PRIVATE ${core_target})
 
-    makepri_target_embed_resources(${target} ${ARGN})
     makepri_add_unicode_compat(${target})
 endfunction()

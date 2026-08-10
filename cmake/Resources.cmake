@@ -15,24 +15,51 @@ if(NOT WIN32)
     find_program(MAKEPRI_LLVM_RC NAMES "llvm-rc-${MAKEPRI_COMPILER_MAJOR}" llvm-rc REQUIRED)
 endif()
 
-function(makepri_target_embed_resources target)
-    set(resource_files ${ARGN})
-    list(FILTER resource_files INCLUDE REGEX "\\.rc$")
-    list(LENGTH resource_files resource_count)
-    if(resource_count EQUAL 0)
-        return()
-    elseif(NOT resource_count EQUAL 1)
-        message(FATAL_ERROR "${target} must contain exactly one Win32 resource script")
+function(makepri_target_embed_resources target resource_file)
+    cmake_parse_arguments(PARSE_ARGV 2 _makepri_resource "" "" "DEPENDS")
+    if(_makepri_resource_UNPARSED_ARGUMENTS)
+        message(
+            FATAL_ERROR "Unsupported resource arguments: ${_makepri_resource_UNPARSED_ARGUMENTS}"
+        )
     endif()
+    cmake_path(ABSOLUTE_PATH resource_file NORMALIZE)
+    list(APPEND _makepri_resource_DEPENDS "${MAKEPRI_COMPAT_SOURCE_DIR}/win32/include/common.ver")
+    set(_makepri_resource_absolute_dependencies)
+    foreach(_makepri_resource_dependency IN LISTS _makepri_resource_DEPENDS)
+        cmake_path(
+            ABSOLUTE_PATH
+            _makepri_resource_dependency
+            NORMALIZE
+            OUTPUT_VARIABLE _makepri_resource_absolute_dependency
+        )
+        list(
+            APPEND
+            _makepri_resource_absolute_dependencies
+            "${_makepri_resource_absolute_dependency}"
+        )
+    endforeach()
+    set(_makepri_resource_DEPENDS ${_makepri_resource_absolute_dependencies})
 
-    list(GET resource_files 0 resource_file)
+    if(_makepri_resource_DEPENDS)
+        set_property(
+            SOURCE "${resource_file}"
+            APPEND
+            PROPERTY
+                OBJECT_DEPENDS
+                "${_makepri_resource_DEPENDS}"
+        )
+    endif()
     if(WIN32)
         target_sources(${target} PRIVATE "${resource_file}")
         return()
     endif()
 
-    get_filename_component(resource_directory "${resource_file}" DIRECTORY)
-    file(GLOB resource_dependencies CONFIGURE_DEPENDS "${resource_directory}/*")
+    get_target_property(_makepri_resource_include_directories ${target} INCLUDE_DIRECTORIES)
+    if(NOT _makepri_resource_include_directories)
+        set(_makepri_resource_include_directories)
+    endif()
+    list(TRANSFORM _makepri_resource_include_directories PREPEND "/I")
+
     set(compiled_resource "${CMAKE_CURRENT_BINARY_DIR}/${target}.res")
     add_custom_command(
         OUTPUT "${compiled_resource}"
@@ -40,10 +67,11 @@ function(makepri_target_embed_resources target)
             "${MAKEPRI_LLVM_RC}"
             /D_M_${MAKEPRI_RC_ARCH}
             "/FO${compiled_resource}"
-            "/I${resource_directory}"
-            "/I${MAKEPRI_COMPAT_SOURCE_DIR}/win32/include"
+            ${_makepri_resource_include_directories}
             "${resource_file}"
-        DEPENDS ${resource_dependencies}
+        DEPENDS
+            "${resource_file}"
+            ${_makepri_resource_DEPENDS}
         VERBATIM
     )
 
