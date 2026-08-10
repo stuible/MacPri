@@ -15,6 +15,13 @@ function(makepri_target_add_pdb target)
     endif()
 endfunction()
 
+function(makepri_target_install_pdb target destination)
+    if(WIN32)
+        _makepri_get_target_pdb_name(${target} pdb_name)
+        install(FILES "${pdb_name}" DESTINATION "${destination}")
+    endif()
+endfunction()
+
 if(WIN32)
     list(APPEND MAKEPRI_THIRD_PARTY_COMPILE_FLAGS -gcodeview)
 endif()

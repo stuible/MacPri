@@ -19,6 +19,18 @@ wrap_after_first_arg = false
 [commands.add_library.fallback]
 pargs = "*"
 
+[commands.install]
+pargs = 0
+
+[commands.install.kwargs.FILES]
+nargs = "+"
+
+[commands.install.kwargs.TARGETS]
+nargs = "+"
+
+[commands.install.kwargs.DESTINATION]
+nargs = 1
+
 [commands.cpmaddpackage]
 pargs = "*"
 

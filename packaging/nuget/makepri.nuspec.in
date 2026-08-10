@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>@MAKEPRI_NUGET_PACKAGE_ID@</id>
+    <version>@MAKEPRI_NUGET_VERSION@</version>
+    <title>MakePri</title>
+    <authors>trungnt2910</authors>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>A cross-platform, drop-in replacement for MakePri.exe.</description>
+    <tags>MakePri PRI MRT Windows UWP native</tags>
+    <copyright>Copyright (c) @MAKEPRI_NUGET_COPYRIGHT_YEARS@ Trung Nguyen</copyright>
+    <license type="expression">MIT</license>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/trungnt2910/MakePri</projectUrl>
+    <repository type="git" url="@MAKEPRI_NUGET_ORIGIN@" commit="@MAKEPRI_NUGET_COMMIT@" />
+    <packageTypes>
+      <packageType name="DotnetTool" />
+    </packageTypes>
+  </metadata>
+  <files>
+    <file src="LICENSE.md" />
+    <file src="README.md" />
+    <file src="tools/**" target="/" />
+  </files>
+</package>
