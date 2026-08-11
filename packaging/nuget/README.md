@@ -32,11 +32,8 @@ dotnet tool install --global MakePri
 ```
 
 For Debug builds with additional symbols and runtime checks, use the
-[`MakePri.Debug`](https://www.nuget.org/packages/MakePri.Debug) package.
-
-```cmd
-dotnet tool install --global MakePri.Debug
-```
+[`MakePri.Debug`](https://github.com/trungnt2910/MakePri/pkgs/nuget/MakePri.Debug) package from
+GitHub.
 
 ## Usage
 
