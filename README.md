@@ -27,6 +27,12 @@ cmake --build build
 Your shiny new tool lives at `build/src/mrt/tools/makepri/src/makepri`. It only needs
 libraries that already ship with macOS, so you can copy it wherever you like.
 
+Want it on your `PATH`? 📍
+
+```sh
+cmake --install build --prefix ~/.local   # puts makepri in ~/.local/bin
+```
+
 By default it runs on the macOS version you built it on, or newer. To support older Macs, pass
 `-DCMAKE_OSX_DEPLOYMENT_TARGET=<version>` when you configure (untested so far 🤞).
 
