@@ -97,10 +97,10 @@ HRESULT CFIXmlConfig::IsExcludedFolder(const wchar_t* const pFolderPath, const w
 
     if (SUCCEEDED(result))
     {
-        std::wostringstream output;
-        output << L"Folder Excluded: " << L"ParentFolderPath - " << fullPath << std::endl;
-        output << L"Folder - " << pFolder << std::endl;
-        DebugOutput(output.str().c_str());
+        // Wide streams live in the system libc++, which assumes a 4-byte wchar_t.
+        std::wstring output(L"Folder Excluded: ParentFolderPath - ");
+        output.append(fullPath).append(L"\nFolder - ").append(pFolder).append(L"\n");
+        DebugOutput(output.c_str());
     }
     return result;
 }

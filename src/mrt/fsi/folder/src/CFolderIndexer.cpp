@@ -442,18 +442,19 @@ HRESULT CFolderIndexer::_Init(
             }
 
             _bError = true;
-            std::wostringstream output;
-            output << L"Init failed:";
+            // Wide streams live in the system libc++, which assumes a 4-byte wchar_t.
+            std::wstring output(L"Init failed:");
             if (pStatus->Failed())
             {
-                output << L"DefStatus:" << pStatus->GetDefStatus();
+                output.append(L"DefStatus");
             }
             else
             {
-                output << result;
+                const std::string code = std::to_string(result);
+                output.append(code.begin(), code.end());
             }
-            output << std::endl;
-            DebugOutput(output.str().c_str());
+            output.push_back(L'\n');
+            DebugOutput(output.c_str());
         }
     }
     return result;
