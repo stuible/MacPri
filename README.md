@@ -86,7 +86,5 @@ MacPri stands on the shoulders of others:
   Microsoft's Windows App SDK, which defines the index format. The build downloads it and applies
   the patches in `patches/MRTCore`.
 
-MacPri is a one-way fork: it follows its own path and doesn't send changes back upstream.
-
 MacPri is not affiliated with or endorsed by Microsoft. It's MIT licensed; see
 [LICENSE.md](LICENSE.md).
