@@ -10,6 +10,9 @@ booting a VM just for that one step. 😩
 MacPri is `makepri`, running natively on Apple Silicon. Point it at your package layout, and out
 comes a `resources.pri` ready to pack. ✨
 
+MacPri is a macOS-only fork of **[MakePri](https://github.com/trungnt2910/MakePri)** by Trung
+Nguyen, who did the hard work of reimplementing `MakePri.exe`. Go give it a ⭐!
+
 > MacPri runs on macOS (Apple Silicon) and nothing else. That's on purpose: dropping
 > every other platform keeps it small and simple.
 
