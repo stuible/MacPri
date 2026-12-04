@@ -1,6 +1,7 @@
 #include <cerrno>
 #include <cstdio>
 #include <cwchar>
+#include <dlfcn.h>
 #include <deque>
 #include <optional>
 #include <string>
@@ -191,9 +192,7 @@ int wchar_compat::WriteWide(std::FILE* const stream, const std::u16string_view v
     return written == output.size() ? static_cast<int>(value.size()) : -1;
 }
 
-extern "C" int __real_fclose(std::FILE* stream);
-
-extern "C" int __wrap_fclose(std::FILE* const stream)
+extern "C" int utf16_fclose(std::FILE* const stream)
 {
     if (stream == nullptr)
     {
@@ -208,10 +207,12 @@ extern "C" int __wrap_fclose(std::FILE* const stream)
         wchar_compat::WriteWide(stream, u"\ufffd");
     }
     WideOutputStates.erase(stream);
-    return __real_fclose(stream);
+    // dlsym skips this image's replacement and returns libSystem's fclose.
+    static const auto systemFclose = reinterpret_cast<int (*)(std::FILE*)>(dlsym(RTLD_NEXT, "fclose"));
+    return systemFclose(stream);
 }
 
-extern "C" wint_t __wrap_fgetwc(std::FILE* const stream)
+extern "C" wint_t utf16_fgetwc(std::FILE* const stream)
 {
     auto iterator = WideInputStates.find(stream);
     if (iterator == WideInputStates.end())

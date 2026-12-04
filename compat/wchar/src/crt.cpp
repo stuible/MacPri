@@ -278,12 +278,12 @@ std::u16string Format(const char16_t* const format, va_list sourceArguments)
 }
 } // namespace
 
-extern "C" int __wrap_vswprintf(char16_t* const buffer, const std::size_t size, const char16_t* const format, va_list arguments)
+extern "C" int utf16_vswprintf(char16_t* const buffer, const std::size_t size, const char16_t* const format, va_list arguments)
 {
     return wchar_compat::CopyResult(buffer, size, Format(format, arguments));
 }
 
-extern "C" int __wrap_fwprintf(std::FILE* const stream, const char16_t* const format, ...)
+extern "C" int utf16_fwprintf(std::FILE* const stream, const char16_t* const format, ...)
 {
     va_list arguments;
     va_start(arguments, format);
@@ -292,7 +292,7 @@ extern "C" int __wrap_fwprintf(std::FILE* const stream, const char16_t* const fo
     return wchar_compat::WriteWide(stream, output);
 }
 
-extern "C" int __wrap_wprintf(const char16_t* const format, ...)
+extern "C" int utf16_wprintf(const char16_t* const format, ...)
 {
     va_list arguments;
     va_start(arguments, format);

@@ -3,9 +3,9 @@
 
 #include "internal.h"
 
-extern "C" std::size_t __wrap_wcslen(const char16_t* const value) { return wchar_compat::View(value).size(); }
+extern "C" std::size_t utf16_wcslen(const char16_t* const value) { return wchar_compat::View(value).size(); }
 
-extern "C" std::size_t __wrap_wcsnlen(const char16_t* const value, const std::size_t maximum)
+extern "C" std::size_t utf16_wcsnlen(const char16_t* const value, const std::size_t maximum)
 {
     std::size_t length = 0;
     while (length < maximum && value[length] != u'\0')
@@ -13,7 +13,7 @@ extern "C" std::size_t __wrap_wcsnlen(const char16_t* const value, const std::si
     return length;
 }
 
-extern "C" int __wrap_wcscmp(const char16_t* left, const char16_t* right)
+extern "C" int utf16_wcscmp(const char16_t* left, const char16_t* right)
 {
     while (*left != u'\0' && *left == *right)
     {
@@ -23,7 +23,7 @@ extern "C" int __wrap_wcscmp(const char16_t* left, const char16_t* right)
     return *left < *right ? -1 : (*left > *right ? 1 : 0);
 }
 
-extern "C" int __wrap_wcsncmp(const char16_t* left, const char16_t* right, std::size_t count)
+extern "C" int utf16_wcsncmp(const char16_t* left, const char16_t* right, std::size_t count)
 {
     while (count > 0 && *left != u'\0' && *left == *right)
     {
@@ -34,7 +34,7 @@ extern "C" int __wrap_wcsncmp(const char16_t* left, const char16_t* right, std::
     return count == 0 ? 0 : (*left < *right ? -1 : (*left > *right ? 1 : 0));
 }
 
-extern "C" int __wrap_wcscasecmp(const char16_t* const left, const char16_t* const right)
+extern "C" int utf16_wcscasecmp(const char16_t* const left, const char16_t* const right)
 {
     const std::size_t count = std::max(wchar_compat::View(left).size(), wchar_compat::View(right).size()) + 1;
     for (std::size_t index = 0; index < count; ++index)
@@ -53,33 +53,33 @@ extern "C" int __wrap_wcscasecmp(const char16_t* const left, const char16_t* con
     return 0;
 }
 
-extern "C" char16_t* __wrap_wcschr(const char16_t* const value, const char16_t character)
+extern "C" char16_t* utf16_wcschr(const char16_t* const value, const char16_t character)
 {
     const std::u16string_view input = wchar_compat::View(value);
     const auto position = input.find(character);
     return position == std::u16string_view::npos ? nullptr : const_cast<char16_t*>(value + position);
 }
 
-extern "C" char16_t* __wrap_wcsrchr(const char16_t* const value, const char16_t character)
+extern "C" char16_t* utf16_wcsrchr(const char16_t* const value, const char16_t character)
 {
     const std::u16string_view input = wchar_compat::View(value);
     const auto position = input.rfind(character);
     return position == std::u16string_view::npos ? nullptr : const_cast<char16_t*>(value + position);
 }
 
-extern "C" char16_t* __wrap_wcsstr(const char16_t* const value, const char16_t* const searched)
+extern "C" char16_t* utf16_wcsstr(const char16_t* const value, const char16_t* const searched)
 {
     const auto position = wchar_compat::View(value).find(wchar_compat::View(searched));
     return position == std::u16string_view::npos ? nullptr : const_cast<char16_t*>(value + position);
 }
 
-extern "C" std::size_t __wrap_wcscspn(const char16_t* const value, const char16_t* const rejected)
+extern "C" std::size_t utf16_wcscspn(const char16_t* const value, const char16_t* const rejected)
 {
     const auto position = wchar_compat::View(value).find_first_of(wchar_compat::View(rejected));
     return position == std::u16string_view::npos ? wchar_compat::View(value).size() : position;
 }
 
-extern "C" char16_t* __wrap_wmemchr(const char16_t* const value, const char16_t character, const std::size_t count)
+extern "C" char16_t* utf16_wmemchr(const char16_t* const value, const char16_t character, const std::size_t count)
 {
     for (std::size_t index = 0; index < count; ++index)
     {
@@ -91,24 +91,24 @@ extern "C" char16_t* __wrap_wmemchr(const char16_t* const value, const char16_t 
     return nullptr;
 }
 
-extern "C" int __wrap_wmemcmp(const char16_t* const left, const char16_t* const right, const std::size_t count)
+extern "C" int utf16_wmemcmp(const char16_t* const left, const char16_t* const right, const std::size_t count)
 {
-    return __wrap_wcsncmp(left, right, count);
+    return utf16_wcsncmp(left, right, count);
 }
 
-extern "C" char16_t* __wrap_wmemcpy(char16_t* const destination, const char16_t* const source, const std::size_t count)
+extern "C" char16_t* utf16_wmemcpy(char16_t* const destination, const char16_t* const source, const std::size_t count)
 {
     std::memcpy(destination, source, count * sizeof(char16_t));
     return destination;
 }
 
-extern "C" char16_t* __wrap_wmemmove(char16_t* const destination, const char16_t* const source, const std::size_t count)
+extern "C" char16_t* utf16_wmemmove(char16_t* const destination, const char16_t* const source, const std::size_t count)
 {
     std::memmove(destination, source, count * sizeof(char16_t));
     return destination;
 }
 
-extern "C" char16_t* __wrap_wmemset(char16_t* const destination, const char16_t value, const std::size_t count)
+extern "C" char16_t* utf16_wmemset(char16_t* const destination, const char16_t value, const std::size_t count)
 {
     for (std::size_t index = 0; index < count; ++index)
     {
