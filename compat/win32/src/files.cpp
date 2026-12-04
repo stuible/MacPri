@@ -13,6 +13,7 @@
 #include <winerror.h>
 
 #include <boost/interprocess/mapped_region.hpp>
+#include <uni_algo/case.h>
 
 #include "internal/handles.h"
 #include "internal/strings.h"
@@ -112,6 +113,18 @@ DWORD Attributes(const std::filesystem::path& path)
         result |= FILE_ATTRIBUTE_HIDDEN;
     }
     return result;
+}
+
+// NTFS lists a directory in the order of its upper-cased names. Indexers record items in listing
+// order, so any other order changes the bytes of the resource index.
+std::u16string ListingOrderKey(const std::filesystem::directory_entry& entry)
+{
+    std::u16string name = entry.path().filename().u16string();
+    for (char16_t& unit : name)
+    {
+        unit = static_cast<char16_t>(una::codepoint::to_simple_uppercase(unit));
+    }
+    return name;
 }
 
 bool QueryStreamSize(std::FILE* const stream, std::uintmax_t* const size)
@@ -363,7 +376,7 @@ extern "C" HANDLE WINAPI FindFirstFileW(LPCWSTR const name, LPWIN32_FIND_DATAW c
             find->entries.push_back(entry);
         }
     }
-    std::ranges::sort(find->entries, {}, [](const std::filesystem::directory_entry& entry) { return entry.path().filename().u16string(); });
+    std::ranges::sort(find->entries, {}, ListingOrderKey);
     if (error || find->entries.empty())
     {
         delete find;

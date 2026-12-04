@@ -16,4 +16,5 @@ makepri_add_integration_test_executable(
     integration/Given_New.cpp
     integration/Given_ResourcePack.cpp
     integration/Given_Versioned.cpp
+    integration/Given_WindowsOrdering.cpp
 )
