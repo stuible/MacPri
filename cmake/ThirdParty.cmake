@@ -70,6 +70,9 @@ CPMAddPackage(
     GIT_REPOSITORY https://github.com/microsoft/WindowsAppSDK.git
     GIT_TAG v2.3.1
     GIT_SHALLOW TRUE
+    # The tag is pinned. Skipping the update step also stops reconfiguring from applying the
+    # patches a second time.
+    UPDATE_DISCONNECTED TRUE
     PATCH_COMMAND
         "${GIT_EXECUTABLE}"
         apply
