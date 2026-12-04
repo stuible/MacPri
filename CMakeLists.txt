@@ -44,7 +44,6 @@ include(cmake/Testing.cmake)
 include(cmake/ThirdParty.cmake)
 
 add_subdirectory(src)
-add_subdirectory(packaging)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)
