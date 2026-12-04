@@ -60,6 +60,9 @@ function(makepri_target_embed_resources target resource_file)
             /D_M_${MAKEPRI_RC_ARCH}
             "/FO${compiled_resource}"
             ${_makepri_resource_include_directories}
+            # llvm-rc also reads options that start with `/`, so an input under /Users would parse
+            # as `/U`. `--` ends the options.
+            --
             "${resource_file}"
         DEPENDS
             "${resource_file}"
