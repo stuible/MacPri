@@ -57,3 +57,12 @@ TEST_F(Given_WindowsOrdering, When_NamesDifferInCase_ItemsFollowNtfsListingOrder
     EXPECT_EQ(ResourceIndex(dump, "Zebra.txt"), 1);
     EXPECT_EQ(ResourceIndex(dump, "_last.txt"), 2);
 }
+
+TEST_F(Given_WindowsOrdering, When_FileNameHasAlternateForm_ValueIsUpperCase)
+{
+    std::string dump;
+    ASSERT_NO_FATAL_FAILURE(IndexAndDump({"Icon.png", "Icon.targetsize-16_altform-lightunplated.png"}, &dump));
+
+    EXPECT_NE(dump.find("name=\"AlternateForm\" value=\"LIGHTUNPLATED\""), std::string::npos) << dump;
+    EXPECT_EQ(dump.find("value=\"lightunplated\""), std::string::npos) << dump;
+}

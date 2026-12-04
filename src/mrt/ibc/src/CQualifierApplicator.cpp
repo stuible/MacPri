@@ -755,6 +755,20 @@ HRESULT CQualifierApplicator::_ParseToken(
             result = _AddAttributeValuePairToMap(name.c_str(), value.c_str(), part.c_str(), tokenType, values);
         }
     }
+    // MakePri stores alternate form values taken from file and folder names in upper case.
+    for (auto& [name, value] : *values)
+    {
+        if (DefString_CompareWithOptions(L"AlternateForm", name.c_str(), DefCompare_CaseInsensitive) == Def_Equal)
+        {
+            for (wchar_t& character : value)
+            {
+                if (character >= L'a' && character <= L'z')
+                {
+                    character = static_cast<wchar_t>(character - L'a' + L'A');
+                }
+            }
+        }
+    }
     return result;
 }
 
