@@ -1,19 +1,16 @@
-if(MAKEPRI_ARCH STREQUAL "x86_64")
+if(CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
     set(MAKEPRI_RC_ARCH "AMD64")
-elseif(MAKEPRI_ARCH STREQUAL "i686")
-    set(MAKEPRI_RC_ARCH "IX86")
-elseif(MAKEPRI_ARCH STREQUAL "aarch64")
-    set(MAKEPRI_RC_ARCH "ARM64")
-elseif(MAKEPRI_ARCH STREQUAL "armv7")
-    set(MAKEPRI_RC_ARCH "ARM")
 else()
-    message(FATAL_ERROR "Unsupported resource compiler architecture: ${MAKEPRI_ARCH}")
+    set(MAKEPRI_RC_ARCH "ARM64")
 endif()
 
-if(NOT WIN32)
-    string(REGEX MATCH "^[0-9]+" MAKEPRI_COMPILER_MAJOR "${CMAKE_CXX_COMPILER_VERSION}")
-    find_program(MAKEPRI_LLVM_RC NAMES "llvm-rc-${MAKEPRI_COMPILER_MAJOR}" llvm-rc REQUIRED)
-endif()
+# Homebrew's llvm is keg-only, so its tools are not on PATH.
+find_program(
+    MAKEPRI_LLVM_RC
+    NAMES llvm-rc
+    HINTS /opt/homebrew/opt/llvm/bin /usr/local/opt/llvm/bin
+    REQUIRED
+)
 
 function(makepri_target_embed_resources target resource_file)
     cmake_parse_arguments(PARSE_ARGV 2 _makepri_resource "" "" "DEPENDS")
@@ -49,11 +46,6 @@ function(makepri_target_embed_resources target resource_file)
                 "${_makepri_resource_DEPENDS}"
         )
     endif()
-    if(WIN32)
-        target_sources(${target} PRIVATE "${resource_file}")
-        return()
-    endif()
-
     get_target_property(_makepri_resource_include_directories ${target} INCLUDE_DIRECTORIES)
     if(NOT _makepri_resource_include_directories)
         set(_makepri_resource_include_directories)

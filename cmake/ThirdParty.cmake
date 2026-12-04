@@ -11,48 +11,44 @@ set(BUILD_SHARED_LIBS FALSE)
 # ========================================================
 # libxml2
 # ========================================================
-if(NOT WIN32)
-    CPMAddPackage(
-        NAME libxml2
-        VERSION 2.15.3
-        GIT_REPOSITORY https://gitlab.gnome.org/GNOME/libxml2.git
-        GIT_TAG v2.15.3
-        EXCLUDE_FROM_ALL YES
-        OPTIONS
-            "HAVE_DECL_GETENTROPY 0"
-            "LIBXML2_WITH_ICONV FALSE"
-            "LIBXML2_WITH_ICU FALSE"
-            "LIBXML2_WITH_LZMA FALSE"
-            "LIBXML2_WITH_MODULES FALSE"
-            "LIBXML2_WITH_PROGRAMS FALSE"
-            "LIBXML2_WITH_PYTHON FALSE"
-            "LIBXML2_WITH_TESTS FALSE"
-            "LIBXML2_WITH_THREADS FALSE"
-            "LIBXML2_WITH_ZLIB FALSE"
-    )
-endif()
+CPMAddPackage(
+    NAME libxml2
+    VERSION 2.15.3
+    GIT_REPOSITORY https://gitlab.gnome.org/GNOME/libxml2.git
+    GIT_TAG v2.15.3
+    EXCLUDE_FROM_ALL YES
+    OPTIONS
+        "HAVE_DECL_GETENTROPY 0"
+        "LIBXML2_WITH_ICONV FALSE"
+        "LIBXML2_WITH_ICU FALSE"
+        "LIBXML2_WITH_LZMA FALSE"
+        "LIBXML2_WITH_MODULES FALSE"
+        "LIBXML2_WITH_PROGRAMS FALSE"
+        "LIBXML2_WITH_PYTHON FALSE"
+        "LIBXML2_WITH_TESTS FALSE"
+        "LIBXML2_WITH_THREADS FALSE"
+        "LIBXML2_WITH_ZLIB FALSE"
+)
 
 # ========================================================
 # Boost
 # ========================================================
-if(NOT WIN32)
-    string(
-        CONCAT
-        MAKEPRI_BOOST_URL
-        "https://github.com/boostorg/boost/releases/download/boost-1.91.0-1/"
-        "boost-1.91.0-1-cmake.tar.xz"
-    )
-    CPMAddPackage(
-        NAME Boost
-        VERSION 1.91.0
-        URL "${MAKEPRI_BOOST_URL}"
-        URL_HASH SHA256=cc5dc5006ecbdf0051f90979be31b4eee5987d9ae14ae9fb9c03cfa43fa3cdad
-        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-        EXCLUDE_FROM_ALL YES
-        OPTIONS "BOOST_INCLUDE_LIBRARIES dll\\\;interprocess"
-    )
-    unset(MAKEPRI_BOOST_URL)
-endif()
+string(
+    CONCAT
+    MAKEPRI_BOOST_URL
+    "https://github.com/boostorg/boost/releases/download/boost-1.91.0-1/"
+    "boost-1.91.0-1-cmake.tar.xz"
+)
+CPMAddPackage(
+    NAME Boost
+    VERSION 1.91.0
+    URL "${MAKEPRI_BOOST_URL}"
+    URL_HASH SHA256=cc5dc5006ecbdf0051f90979be31b4eee5987d9ae14ae9fb9c03cfa43fa3cdad
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+    EXCLUDE_FROM_ALL YES
+    OPTIONS "BOOST_INCLUDE_LIBRARIES dll\\\;interprocess"
+)
+unset(MAKEPRI_BOOST_URL)
 
 # ========================================================
 # Unicode Algorithms Implementation
@@ -65,21 +61,6 @@ CPMAddPackage(
     EXCLUDE_FROM_ALL YES
     OPTIONS "UNI_ALGO_HEADER_ONLY TRUE"
 )
-
-# ========================================================
-# Windows Implementation Library
-# ========================================================
-if(WIN32)
-    CPMAddPackage(
-        NAME wil
-        VERSION 1.0.260126.7
-        URL https://github.com/microsoft/wil/archive/refs/tags/v1.0.260126.7.tar.gz
-        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-        EXCLUDE_FROM_ALL YES
-        OPTIONS "WIL_BUILD_TESTS FALSE"
-    )
-    target_include_directories(WIL SYSTEM INTERFACE "$<BUILD_INTERFACE:${wil_SOURCE_DIR}/include>")
-endif()
 
 # ========================================================
 # Windows App SDK

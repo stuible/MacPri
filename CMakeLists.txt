@@ -1,5 +1,17 @@
 cmake_minimum_required(VERSION 3.28)
-project(makepri)
+
+set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "Architecture to build for")
+
+project(makepri LANGUAGES C CXX)
+
+if(NOT APPLE)
+    message(FATAL_ERROR "MacPri builds on macOS only.")
+endif()
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Build type" FORCE)
+endif()
+
 set(CMAKE_CXX_STANDARD 23)
 
 set(
@@ -29,11 +41,8 @@ set(
     "${PROJECT_SOURCE_DIR}/src/mrt/tools/utilities/include"
 )
 
-include(cmake/Architecture.cmake)
-
 include(cmake/Compat.cmake)
 
-include(cmake/PDB.cmake)
 include(cmake/Sanitizers.cmake)
 include(cmake/Resources.cmake)
 

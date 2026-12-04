@@ -25,19 +25,9 @@ function(_mrtcore_target_options target)
         BEFORE
         PRIVATE "${CMAKE_SOURCE_DIR}/compat/win32/include"
     )
-    if(NOT WIN32)
-        # Case sensitivity hacks for MRTCore.
-        # TODO: Patch upstream to fix this.
-        target_include_directories(
-            ${target}
-            SYSTEM
-            BEFORE
-            PUBLIC "${CMAKE_SOURCE_DIR}/compat/case/include"
-        )
-        # MRTCore requires a 32-bit DEFRESULT but uses long.
-        # At the point of the typedef, LONG is not accessible.
-        target_compile_definitions(${target} PUBLIC DEFRESULT=int)
-    endif()
+    # MRTCore requires a 32-bit DEFRESULT but uses long.
+    # At the point of the typedef, LONG is not accessible.
+    target_compile_definitions(${target} PUBLIC DEFRESULT=int)
 endfunction()
 
 function(mrtcore_add_targets windows_app_sdk_source_dir)
@@ -99,9 +89,7 @@ function(mrtcore_add_targets windows_app_sdk_source_dir)
         PRIVATE "${mrm_source_dir}/mrmmin"
     )
     target_link_libraries(mrtcore_min PUBLIC WIL::WIL)
-    if(NOT WIN32)
-        target_link_libraries(mrtcore_min PUBLIC "$<LINK_LIBRARY:WHOLE_ARCHIVE,compat_win32>")
-    endif()
+    target_link_libraries(mrtcore_min PUBLIC "$<LINK_LIBRARY:WHOLE_ARCHIVE,compat_win32>")
     _mrtcore_target_options(mrtcore_min)
 
     add_library(

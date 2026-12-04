@@ -53,7 +53,7 @@ target_link_libraries(
         LibXml2::LibXml2
         uni-algo::uni-algo
 )
-# Existing targets retain their Windows import-library names. On non-Windows systems these
+# Existing targets retain their Windows import-library names. These
 # interface targets route those dependencies to the compatible implementations above.
 foreach(import_library IN ITEMS msxml6 ole32 oleaut32 rpcrt4 shlwapi urlmon)
     add_library(${import_library} INTERFACE)

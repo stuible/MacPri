@@ -1,5 +1,5 @@
-# Custom wrappers ensure that project targets consistently use MakePri headers, warning flags,
-# and static compiler runtimes. Third-party targets are deliberately unaffected.
+# Custom wrappers ensure that project targets consistently use MakePri headers and warning flags.
+# Third-party targets are deliberately unaffected.
 
 function(_makepri_target_add_warning_flags target)
     target_compile_options(
@@ -20,13 +20,8 @@ function(makepri_add_executable target)
     target_compile_definitions(${target} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(${target} PRIVATE MRTCore::mrmex)
     makepri_target_add_compat(${target})
-    if(NOT MAKEPRI_SANITIZER_PREVENT_STATIC_LINKING)
-        target_link_options(${target} PRIVATE -static)
-    endif()
     _makepri_target_add_warning_flags(${target})
-    makepri_target_add_pdb(${target})
     makepri_target_add_sanitizers(${target})
-    makepri_target_install_sanitizers(${target})
 endfunction()
 
 function(makepri_add_library target type)
