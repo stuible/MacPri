@@ -1,62 +1,66 @@
-# MakePri
+# MacPri
 
-[![Discord Invite][2]][1]
+A native macOS build of `makepri`, the tool that creates and inspects the Windows resource
+index (`resources.pri`) inside MSIX and Microsoft Store packages. It lets a Mac prepare a
+Windows package without a Windows machine for the indexing step.
 
-`MakePri.exe` for Project Reality.
+MacPri targets macOS on Apple Silicon only.
 
-## Overview
+## Credits
 
-This project aims to be a drop-in replacement for `MakePri.exe`.
+MacPri is a fork of [MakePri](https://github.com/trungnt2910/MakePri) by Trung Nguyen, a
+cross-platform reimplementation of `MakePri.exe`. Trung's project provides the `MrmIndexer`
+library, the command line tool, the Win32 compatibility layer and the test suite. MacPri
+adapts it to macOS and drops the other platforms.
 
-It reuses Microsoft's open-source
-[MRT Core](https://github.com/Microsoft/WindowsAppSDK/tree/main/dev/MRTCore) and reimplements
-the missing `MrmIndexer` and `MakePri` CLI components.
+The index format itself comes from Microsoft's
+[MRT Core](https://github.com/microsoft/WindowsAppSDK/tree/main/dev/MRTCore), part of the
+Windows App SDK. The build downloads it and applies the patches in `patches/MRTCore`.
 
-Unlike the official tool, this version is cross-platform and has been tested on Linux.
+MacPri is not affiliated with or endorsed by Microsoft. See [LICENSE.md](LICENSE.md).
 
 ## Building
 
-This project uses CMake and assumes an LLVM toolchain.
+Requirements:
+
+- Xcode or the Command Line Tools (tested with Apple clang 21)
+- `brew install cmake ninja llvm` (`llvm` supplies `llvm-rc`; it does not need to be on `PATH`)
+- A case-insensitive file system, which is the macOS default
+- Network access on the first configure, to download the dependencies
+
+```sh
+cmake -S . -B build -G Ninja
+cmake --build build
+```
+
+The tool is written to `build/src/mrt/tools/makepri/src/makepri`. It depends only on
+libraries that ship with macOS.
 
 ## Testing
 
-This project has several unit tests and extensive integration test coverage.
+```sh
+ctest --test-dir build --output-on-failure
+```
 
-### Integration Testing
+The integration tests run the built tool and compare its console output, exit code and
+output files with samples in `tests/data`, which were captured from the official
+`MakePri.exe`.
 
-Integration tests are run by default with `ctest`. They can also be invoked by running the
-`makepri_integration_tests` target.
+## Usage
 
-#### With Stored Data
+The commands and options are those of `MakePri.exe`: `createconfig`, `new`, `versioned`,
+`resourcepack`, `dump` and `help`.
 
-By default integration tests check the observed output with sample data stored in the repository.
+**Write options with `-`, not `/`.** On macOS a leading `/` starts an absolute path.
 
-The data covers:
-- `stdin`, `stdout`, `stderr`.
-- Exit code.
-- Input files and output artifacts.
+```sh
+makepri createconfig -cf priconfig.xml -dq en-US -pv 10.0.0 -o
+makepri new -pr layout -cf priconfig.xml -mn layout/AppxManifest.xml -of resources.pri -o
+makepri dump -if resources.pri -of resources.xml -dt Detailed -o
+```
 
-The stored data is extracted from official `MakePri.exe` runs - see below.
+Other differences from `MakePri.exe`:
 
-#### With Official Binary
-
-To compare the built `MakePri.exe` with an official copy of the tool, either:
-- At configure time, pass the full path to the official executable to
-`MAKEPRI_TEST_OFFICIAL_EXECUTABLE`, or
-- When invoking `makepri_integration_tests`, pass the official executable path to
-`--makepri-offical`.
-
-Both the built `MakePri.exe` and the official copy will have their outputs compared with the stored
-data.
-
-To update the stored data using official output (such as after adding a new test), set
-`MAKEPRI_UPDATE_INTEGRATION_OUTPUTS` in CMake or pass `--makepri-update-outputs` to the test binary.
-
-## Community
-
-This repo is a part of [Project Reality][1].
-
-Need help using this project? Join me on [Discord][1], and let's find a solution together.
-
-[1]: https://reality.trungnt2910.com/discord
-[2]: https://img.shields.io/discord/1185622479436251227?logo=discord&logoColor=white&label=Discord&labelColor=%235865F2
+- Messages print absolute paths with backslashes.
+- Exit codes are cut to their low 8 bits, as macOS requires.
+- The program is still named `makepri`.
